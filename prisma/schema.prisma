@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  fileName    String
+  filePath    String
+  fileSize    Int
+  duration    Float    @default(0)
+  width       Int      @default(0)
+  height      Int      @default(0)
+  thumbnail   String?
+  status      String   @default("uploaded") // uploaded, processing, ready, error
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  clips       Clip[]
+}
+
+model Clip {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String
+  startTime   Float
+  endTime     Float
+  duration    Float
+  outputPath  String?
+  format      String   @default("vertical") // vertical, horizontal, square
+  hasSubtitle Boolean  @default(false)
+  subtitlePath String?
+  status      String   @default("pending") // pending, processing, ready, error
+  aiSuggested Boolean  @default(false)
+  aiReason    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
